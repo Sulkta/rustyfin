@@ -1,0 +1,8 @@
+/target
+**/*.rs.bk
+# Local dev SQLite (the container persists it under /data via a volume).
+*.db
+*.db-wal
+*.db-shm
+/data/
+.env

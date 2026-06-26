@@ -1,0 +1,43 @@
+name: rustyfin
+
+# Default bridge networking with a published port is fine. For hardware
+# transcode, pass the GPU into the container (/dev/dri + the NVIDIA runtime).
+services:
+  rustyfin:
+    image: git.sulkta.com/sulkta-infra/rustyfin:latest
+    container_name: rustyfin
+    restart: unless-stopped
+    ports:
+      # Bound to loopback so the backend + the anonymous media GETs are NOT
+      # reachable on the network without a TLS reverse proxy in front. Put your
+      # own HTTPS reverse proxy ahead of this and re-point the host port as needed.
+      - "127.0.0.1:8098:8096"
+    environment:
+      RUSTYFIN_BIND: "0.0.0.0"
+      RUSTYFIN_PORT: "8096"
+      RUSTYFIN_DB_PATH: "/data/rustyfin.db"
+      RUSTYFIN_SERVER_NAME: "rustyfin"
+    # .env holds the first-boot admin seed (RUSTYFIN_ADMIN_USERNAME /
+    # RUSTYFIN_ADMIN_PASSWORD) — gitignored; see .env.example.
+    env_file:
+      - .env
+    volumes:
+      # SQLite db. Host dir must be owned by nobody (65534) so the dropped-priv
+      # container can write it.
+      - ./data:/data
+    # Hardware transcode (NVENC) — pass the NVIDIA GPU into the container:
+    # deploy:
+    #   resources:
+    #     reservations:
+    #       devices:
+    #         - driver: nvidia
+    #           count: all
+    #           capabilities: [gpu]
+    # For VAAPI/QSV (Intel/AMD) instead, expose the render node:
+    # devices:
+    #   - /dev/dri:/dev/dri
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O-", "http://127.0.0.1:8096/healthz"]
+      interval: 30s
+      timeout: 5s
+      retries: 3

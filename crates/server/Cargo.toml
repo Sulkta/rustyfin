@@ -1,0 +1,53 @@
+[package]
+name = "rustyfin-server"
+version = "0.1.0"
+description = "rustyfin — a pure-Rust, Jellyfin/Emby-API-compatible media server"
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[[bin]]
+name = "rustyfin"
+path = "src/main.rs"
+
+[dependencies]
+axum.workspace = true
+tokio.workspace = true
+tokio-util.workspace = true
+tower.workspace = true
+tower-http.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+sqlx.workspace = true
+chrono.workspace = true
+uuid.workspace = true
+fancy-regex.workspace = true
+once_cell.workspace = true
+reqwest.workspace = true
+image.workspace = true
+blurhash.workspace = true
+pbkdf2.workspace = true
+sha2.workspace = true
+sha1.workspace = true
+md-5.workspace = true
+hex.workspace = true
+subtle.workspace = true
+rand.workspace = true
+jsonwebtoken.workspace = true
+base64.workspace = true
+url.workspace = true
+thiserror.workspace = true
+anyhow.workspace = true
+tracing.workspace = true
+tracing-subscriber.workspace = true
+
+[dev-dependencies]
+tempfile = "3"
+http-body-util = "0.1"
+# Generate a throwaway RSA keypair at test runtime to sign mock OIDC ID tokens,
+# so no private-key literal sits in the source tree.
+rsa = { version = "0.9", features = ["pem"] }
+# Real-server WebSocket client for the `/socket` keep-alive + Sessions-push test
+# (axum 0.7's ws uses tungstenite 0.24; match it).
+tokio-tungstenite = "0.24"
+futures-util = "0.3"

@@ -1,0 +1,5 @@
+# The SPA is served by the rustyfin server under /web/, so every generated asset
+# URL must be absolute under that prefix.
+[build]
+target = "index.html"
+public_url = "/web/"
